@@ -1,4 +1,36 @@
+#----原始数据清洗----
 
+regiontec <- function(mydata){
+  mydata$year <- as.integer(mydata$year)
+  mydata$num <- as.integer(mydata$num)
+  #----提取小类IPC,如果是分析专利分类号则应该开启本行----
+  mydata$tec <- mydata$tec %>% substr(1,4)
+  # 空值填充为上方数据，过滤掉不需要的行
+  app_volume <- fill(mydata,c(1,2,3,4)) %>% #空值填充为上方数据
+    filter(num != 0) %>%
+    filter(year !=0) %>%
+    filter(tec != "none") %>%
+    filter(nchar(year) >3 ) %>%
+    filter(region != "中国人民解放军") %>%
+    filter(region != "其它") %>%
+    filter(!(region %in% c("海南省","西藏自治区")))
+  # 横线替换成小数点，便于数值比较，过滤掉重复的边
+  # app_volume$tec <- sub("-",".",app_volume$tec) %>% as.double(app_volume$tec)
+  app_volume$num <- as.integer(app_volume$num)
+  app_volume <- filter(app_volume,num > 0)
+  app_volume$year <- as.integer(app_volume$year)
+  #技术年申请量
+  tecsum <- app_volume %>% group_by(tec,year) %>% dplyr::summarise(tecsum = sum(num),.groups = "drop")
+  #区域年申请量
+  regionsum <- app_volume %>% group_by(region,year) %>%  dplyr::summarise(regionsum=sum(num),.groups = "drop")
+  #区域技术种类数量
+  ntec <- app_volume %>% group_by(region,year) %>% mutate(ntec=n())
+  #合并
+  app_volume <- app_volume %>%
+    left_join(regionsum) %>%
+    left_join(tecsum) %>%
+    left_join(ntec)
+}
 
 #----反射法计算分年区域复杂度-通过列表筛选计算----
 
