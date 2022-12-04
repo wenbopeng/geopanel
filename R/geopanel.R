@@ -561,6 +561,94 @@ plot_rca2 <- function(app_volume,i,j){
 }
 
 
+plot_rca_mini <- function(df,i){
+  rca_n <- rca_year(df,i)#获得RCA矩阵
+  ## 对corr按照行求和降序
+  # rca_n[rca_n==0] <- NA
+  corr <- rca_n %>%
+    # t() %>% #确定最终绘图是否转置
+    as.data.frame() %>%
+    arrange(rowSums(.))#根据区域技术多样性进行排序(行求和)
+  ## 对corr按照列求和降序
+  c <- colSums(corr) %>% as.data.frame()#列求和获得一个df
+  c <- rownames_to_column(c,var = "tec")#行名中的区域做为首列
+  colnames(c) <- c("tec","sum")#获得列求和的df=c，用来作为列的排序因子
+  c <- c %>% arrange(-sum)#列的排序因子按照列求和降序
+  c <- c[1] %>% as_vector()#选择排序因子的第一列转化成向量，作为最终排序因子
+  corr <- select(corr,c)#根据排序因子c，对corr的列重新排序
+  colnames(corr) <- c#根据排序因子对corr数据进行列重命名
+  corr <- corr %>% as.matrix()#为了画图，要转换成矩阵格式
+
+  df <- corr %>% get.list()
+
+  #先对三列数据改名字
+  colnames(df) <- c("Var1", "Var2", "value")
+  mydata <- df
+  ggplot(mydata, aes(x= Var2 , y=Var1)) +
+    geom_point(data = subset(mydata,value >= 1),
+               aes(size=sqrt(value),fill = value),
+               shape=22,
+               fill = "blue",
+               colour="blue",
+               show.legend = FALSE
+    ) +
+    xlab("Tec")+
+    ylab("Region")+
+    scale_fill_gradientn(colours="white",na.value=NA)+
+    scale_size_area(max_size=0.5, guide=FALSE)+
+    theme_minimal()+
+    labs(title = i)+
+    # theme(axis.text.x = element_text(angle = 45, hjust = 1,size = 5))+#旋转X轴的标签
+    # theme(axis.text.y = element_text(angle = 45, hjust = 1,size = 5))#旋转X轴的标签
+    theme(axis.text.x = element_blank())+#旋转X轴的标签
+    theme(axis.text.y = element_blank())#旋转X轴的标签
+}
+
+
+plot_rca_mini2 <- function(app_volume,i){
+  rca <- rca_year(app_volume,i) %>% #获得RCA矩阵
+    get.list() %>%
+    left_join(citycode,by=c("Region"="name")) %>%
+    rename(c(Region = "Var1",Industry="Var2",Count="value"))
+
+  ubi <- ubi_year(app_volume,i)
+  div <- div_year(app_volume,i)
+  div <- div[order(div$diversity),]
+  ubi <- ubi[order(-ubi$ubiquity),]
+
+  rca$Var1 <- factor(rca$Var1,levels=div$region)
+  rca$Var2 <- factor(rca$Var2,levels=ubi$tec)
+
+
+  mydata <- rca %>% drop_na()
+  ggplot(mydata, aes(x= Var2 , y=Var1)) +
+    geom_point(data = subset(mydata,value >= 1),
+               aes(shape = 地区,color=地区),
+               # shape=21,
+               # fill = "blue",
+               # colour="blue",
+               size=1,
+               show.legend = T
+    ) +
+    xlab("Tec")+
+    ylab("Region")+
+    scale_fill_gradientn(colours="white",na.value=NA)+
+    # scale_size_area(max_size=0.1, guide=FALSE)+
+    theme_minimal()+
+    labs(title = i)+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1,size = 8))+#旋转X轴的标签
+    # theme(axis.text.y = element_text(angle = 45, hjust = 1,size = 5))#旋转X轴的标签
+    # theme(axis.text.x = element_blank())+#旋转X轴的标签
+    theme(axis.text.y = element_blank())#旋转X轴的标签
+
+}
+
+
+
+
+
+
+
 #----进入清单0.1----
 
 
