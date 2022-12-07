@@ -188,7 +188,7 @@ fcc_year <- function(app_volume,i){
     complexity_measures(.,method = "fitness") %>%
     # .$complexity_index_product %>%
     .$complexity_index_country %>%
-    data.frame(fcc = .,year = i) %>%
+    data.frame(fcc =log(.),year = i) %>%
     rownames_to_column(var = "region")
 }
 
@@ -201,7 +201,7 @@ fcc_year2 <- function(app_volume,i,j){
     complexity_measures(.,method = "fitness") %>%
     # .$complexity_index_product %>%
     .$complexity_index_country %>%
-    data.frame(fcc = .,year = paste(i,j,sep = "-")) %>%
+    data.frame(fcc =log(.),year = paste(i,j,sep = "-")) %>%
     rownames_to_column(var = "region")
 }
 
@@ -214,7 +214,7 @@ fcp_year <- function(app_volume,i){
     complexity_measures(.,method = "fitness") %>%
     # .$complexity_index_product %>%
     .$complexity_index_product %>%
-    data.frame(fcp = .,year = i) %>%
+    data.frame(fcp = log(.),year = i) %>%
     rownames_to_column(var = "tec")
 }
 
@@ -224,7 +224,7 @@ fcp_year2 <- function(app_volume,i,j){
     complexity_measures(.,method = "fitness") %>%
     # .$complexity_index_product %>%
     .$complexity_index_product %>%
-    data.frame(fcp = .,year = paste(i,j,sep = "-")) %>%
+    data.frame(fcp = log(.),year = paste(i,j,sep = "-")) %>%
     rownames_to_column(var = "tec")
 }
 
