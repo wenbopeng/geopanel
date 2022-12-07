@@ -1,10 +1,10 @@
 #----原始数据清洗----
 
-regiontec <- function(mydata){
+regiontec <- function(mydata,i){
   mydata$year <- as.integer(mydata$year)
   mydata$num <- as.integer(mydata$num)
-  #----提取小类IPC,如果是分析专利分类号则应该开启本行----
-  mydata$tec <- mydata$tec %>% substr(1,4)
+  #提取小类IPC,如果是分析专利分类号则应该开启本行
+  mydata$tec <- mydata$tec %>% substr(1,i)
   # 空值填充为上方数据，过滤掉不需要的行
   app_volume <- fill(mydata,c(1,2,3,4)) %>% #空值填充为上方数据
     filter(num != 0) %>%
@@ -38,7 +38,7 @@ regiontec <- function(mydata){
 regiontec_cut <- function(mydata){
   mydata$year <- as.integer(mydata$year)
   mydata$num <- as.integer(mydata$num)
-  #----提取小类IPC,如果是分析专利分类号则应该开启本行----
+  #----提取小类IPC,如果是分析专利分类号则应该开启本行
   mydata$tec <- mydata$tec %>% substr(1,4)
   # 空值填充为上方数据，过滤掉不需要的行
   app_volume <- fill(mydata,c(1,2,3,4)) %>% #空值填充为上方数据
@@ -53,7 +53,7 @@ regiontec_cut <- function(mydata){
   # app_volume$tec <- sub("-",".",app_volume$tec) %>% as.double(app_volume$tec)
   app_volume$num <- as.integer(app_volume$num)
   app_volume <- filter(app_volume,num > 0)
-  #----时间分组----
+  #----时间分组
   app_volume <- app_volume %>%
     mutate(year_c=cut(year,
                     breaks = c(2000,2005,2010,2015,Inf),
