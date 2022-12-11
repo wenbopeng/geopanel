@@ -392,7 +392,7 @@ rel_t_panel <- function(app_volume,i,j,m){
 
 
 
-#----区域技术密度-基于区域技术共现法获得的技术关联度计算----
+#----区域技术密度-基于区域技术RCA共现法获得的技术关联度计算----
 
 
 rd_year <- function(app_volume,i,m){
@@ -414,6 +414,27 @@ rdpanel <-  function(app_volume,i,j,m){
   return(ci)
 }
 
+#----区域技术密度-基于区域技术数量共现法获得的技术关联度计算----
+
+
+rd_n_year <- function(app_volume,i,m){
+  mat <- rca_year(app_volume,i) #获得二模网络
+  rel <- rel_t_year(app_volume,i,m) #获得技术关联性
+  EconGeo::relatedness.density(mat,rel) %>%
+    get.list() %>%
+    data.frame(.,year=i) %>%
+    rename(c(Region = "region",Industry="tec",Count="density"))
+}
+
+rd_n_panel <-  function(app_volume,i,j,m){
+  ci <- c()
+  x <- c(i:j)
+  for (i in x) {
+    relden <- rd_n_year(app_volume,i,m)
+    ci <- rbind(ci,relden)
+  }
+  return(ci)
+}
 
 
 
