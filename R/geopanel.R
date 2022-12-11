@@ -319,51 +319,58 @@ ppanel <- function(app_volume,i,j){
 
 #----二模网络技术关联性----
 
-rel_year <- function(app_volume,i){
+rel_year <- function(app_volume,i,m){
   rca_year(app_volume,i) %>%
     t() %>%
     EconGeo::co.occurrence() %>%
-    EconGeo::relatedness(method = "cosine")
+    EconGeo::relatedness(method = m)
 }
 
 #二模网络区域关联性
 rel2_year <- function(app_volume,i){
   rca_year(app_volume,i) %>%
     EconGeo::co.occurrence() %>%
-    EconGeo::relatedness(method = "cosine")
+    EconGeo::relatedness(method = m)
 }
+
+
+rel_year(app_volume,2011,"Prob")
+
+
+
+
+
 
 #----区域技术密度-基于区域技术共现法获得的技术关联度计算----
 
 
-rd_year <- function(app_volume,i){
+rd_year <- function(app_volume,i,m){
   mat <- rca_year(app_volume,i) #获得二模网络
-  rel <- rel_year(app_volume,i) #获得技术关联性
+  rel <- rel_year(app_volume,i,m) #获得技术关联性
   EconGeo::relatedness.density(mat,rel) %>%
     get.list() %>%
     data.frame(.,year=i) %>%
     rename(c(Region = "region",Industry="tec",Count="density"))
-
 }
 
 
-
-rdpanel <-  function(app_volume,i,j){
+rdpanel <-  function(app_volume,i,j,m){
   ci <- c()
   x <- c(i:j)
   for (i in x) {
-    relden <- rd_year(app_volume,i)
+    relden <- rd_year(app_volume,i,m)
     ci <- rbind(ci,relden)
   }
   return(ci)
 }
 
 
+
 #----区域平均技术密度----
 
-rdav_year <- function(app_volume,i){
+rdav_year <- function(app_volume,i,m){
   mat <- rca_year(app_volume,i) #获得二模网络
-  rel <- rel_year(app_volume,i) #获得技术关联性
+  rel <- rel_year(app_volume,i,m) #获得技术关联性
   EconGeo::relatedness.density.int.avg(mat,rel) %>%
     data.frame(rdav=.,year=i) %>%
     rownames_to_column(var = "region") %>%
@@ -372,11 +379,11 @@ rdav_year <- function(app_volume,i){
 }
 
 
-rdavpanel <-  function(app_volume,i,j){
+rdavpanel <-  function(app_volume,i,j,m){
   ci <- c()
   x <- c(i:j)
   for (i in x) {
-    relden <- rdav_year(app_volume,i)
+    relden <- rdav_year(app_volume,i,m)
     ci <- rbind(ci,relden)
   }
   return(ci)
