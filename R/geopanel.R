@@ -1,3 +1,20 @@
+# Hello, world!
+#
+# This is an example function named 'hello'
+# which prints 'Hello, world!'.
+#
+# You can learn more about package authoring with RStudio at:
+#
+#   http://r-pkgs.had.co.nz/
+#
+# Some useful keyboard shortcuts for package authoring:
+#
+#   Install Package:           'Ctrl + Shift + B'
+#   Check Package:             'Ctrl + Shift + E'
+#   Test Package:              'Ctrl + Shift + T'
+
+
+
 #----原始数据清洗----
 
 regiontec <- function(mydata,i){
@@ -35,11 +52,11 @@ regiontec <- function(mydata,i){
 
 
 
-regiontec_cut <- function(mydata){
+regiontec_cut <- function(mydata,i){
   mydata$year <- as.integer(mydata$year)
   mydata$num <- as.integer(mydata$num)
   #----提取小类IPC,如果是分析专利分类号则应该开启本行
-  mydata$tec <- mydata$tec %>% substr(1,4)
+  # mydata$tec <- mydata$tec %>% substr(1,4)
   # 空值填充为上方数据，过滤掉不需要的行
   app_volume <- fill(mydata,c(1,2,3,4)) %>% #空值填充为上方数据
     filter(num != 0) %>%
@@ -55,14 +72,13 @@ regiontec_cut <- function(mydata){
   app_volume <- filter(app_volume,num > 0)
   #----时间分组
   app_volume <- app_volume %>%
-    mutate(year_c=cut(year,
-                    breaks = c(2000,2005,2010,2015,Inf),
-                    labels = c(1,2,3,4),
-                    right = F,include.lowest = T)) %>%
+    mutate(year_c=cut(year,i,
+                      labels = c(1:i),
+                      right = F,include.lowest = T)) %>%
     select(region,tec,year=year_c,num) %>%
     group_by(region,tec,year) %>%
     summarise(num=sum(num))
-    app_volume$year <- as.integer(app_volume$year)
+  app_volume$year <- as.integer(app_volume$year)
   #技术年申请量
   tecsum <- app_volume %>% group_by(tec,year) %>% dplyr::summarise(tecsum = sum(num),.groups = "drop")
   #区域年申请量
@@ -681,7 +697,7 @@ plot_rca_mini2 <- function(app_volume,i){
 
 
 
-
+#----RCA进入清单0.1阈值----
 
 
 entry.list2 <- function (mat1, mat2, mat3, mat4, mat5, mat6, mat7, mat8, mat9,
@@ -1305,6 +1321,8 @@ entry.list2 <- function (mat1, mat2, mat3, mat4, mat5, mat6, mat7, mat8, mat9,
     }
   }
 }
+
+#----RCA进入清单0.5阈值----
 
 entry.list3 <- function (mat1, mat2, mat3, mat4, mat5, mat6, mat7, mat8, mat9,
                          mat10, mat11, mat12, mat13, mat14, mat15, mat16, mat17,
