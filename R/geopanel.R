@@ -327,17 +327,68 @@ rel_year <- function(app_volume,i,m){
 }
 
 #二模网络区域关联性
+
 rel2_year <- function(app_volume,i){
   rca_year(app_volume,i) %>%
     EconGeo::co.occurrence() %>%
     EconGeo::relatedness(method = m)
 }
 
-
-rel_year(app_volume,2011,"Prob")
-
+#----基于数量共现的区域接近性----
 
 
+rel_r_year <- function(app_volume,i,m) {
+  app_volume |>
+    filter(year==i) |>
+    select(region,tec,num) |>
+    as.data.frame() |>
+    EconGeo::get.matrix() |>
+    EconGeo::co.occurrence() |>
+    EconGeo::relatedness(method = m) |>
+    melt() |>
+    mutate(year=i)
+}
+
+
+
+rel_r_panel <- function(app_volume,i,j,m){
+  ci <- c()
+  x <- c(i:j)
+  for (i in x) {
+    relden <- rel_r_year(app_volume,i,m)
+    ci <- rbind(ci,relden)
+  }
+  return(ci)
+}
+
+
+#----基于数量共现的技术接近性----
+
+
+rel_t_year <- function(app_volume,i,m) {
+  app_volume |>
+    filter(year==i) |>
+    select(region,tec,num) |>
+    as.data.frame() |>
+    EconGeo::get.matrix() |>
+    t() |>
+    EconGeo::co.occurrence() |>
+    EconGeo::relatedness(method = m) |>
+    melt() |>
+    mutate(year=i)
+}
+
+
+
+rel_t_panel <- function(app_volume,i,j,m){
+  ci <- c()
+  x <- c(i:j)
+  for (i in x) {
+    relden <- rel_t_year(app_volume,i,m)
+    ci <- rbind(ci,relden)
+  }
+  return(ci)
+}
 
 
 
@@ -353,7 +404,6 @@ rd_year <- function(app_volume,i,m){
     rename(c(Region = "region",Industry="tec",Count="density"))
 }
 
-
 rdpanel <-  function(app_volume,i,j,m){
   ci <- c()
   x <- c(i:j)
@@ -363,6 +413,7 @@ rdpanel <-  function(app_volume,i,j,m){
   }
   return(ci)
 }
+
 
 
 
