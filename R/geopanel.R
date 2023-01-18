@@ -401,7 +401,7 @@ rd_year <- function(app_volume,i,m){
   EconGeo::relatedness.density(mat,rel) %>%
     get.list() %>%
     data.frame(.,year=i) %>%
-    rename(c(Region = "region",Industry="tec",Count="density"))
+    rename(c(region = Region,tec = Industry,density = Count))
 }
 
 rdpanel <-  function(app_volume,i,j,m){
