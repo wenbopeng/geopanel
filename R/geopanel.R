@@ -401,7 +401,7 @@ rd_year <- function(app_volume,i,m){
   EconGeo::relatedness.density(mat,rel) %>%
     get.list() %>%
     data.frame(.,year=i) %>%
-    rename(c(region = Region,tec = Industry,density = Count))
+    dplyr::rename(region = Region,tec = Industry,density = Count)
 }
 
 rdpanel <-  function(app_volume,i,j,m){
@@ -423,7 +423,7 @@ rd_n_year <- function(app_volume,i,m){
   EconGeo::relatedness.density(mat,rel) %>%
     get.list() %>%
     data.frame(.,year=i) %>%
-    rename(c(Region = "region",Industry="tec",Count="density"))
+    rename(region = Region,tec = Industry,density = Count)
 }
 
 rd_n_panel <-  function(app_volume,i,j,m){
@@ -446,7 +446,7 @@ rdav_year <- function(app_volume,i,m){
   EconGeo::relatedness.density.int.avg(mat,rel) %>%
     data.frame(rdav=.,year=i) %>%
     rownames_to_column(var = "region") %>%
-    rename(c(Region = "region",Industry="tec",Count="density"))
+    rename(region = Region,tec = Industry,density = Count)
 
 }
 
@@ -554,14 +554,14 @@ r_hhipanel <-  function(app_volume,i,j){
 
 t_gini_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i)
-  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% rename(c(Industry = "tec",Gini = "gini"))
+  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(tec = Industry, gini = Gini)
 }
 
 
 
 r_gini_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i) %>% t()
-  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% rename(c(Industry = "region",Gini = "gini"))
+  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(tec = Industry, gini = Gini)
 }
 
 
@@ -704,7 +704,7 @@ plot_rca_mini2 <- function(app_volume,i){
   rca <- rca_year(app_volume,i) %>% #获得RCA矩阵
     get.list() %>%
     left_join(citycode,by=c("Region"="name")) %>%
-    rename(c(Region = "Var1",Industry="Var2",Count="value"))
+    rename(Var1 = Region,Var2=Industry,value=Count)
 
   ubi <- ubi_year(app_volume,i)
   div <- div_year(app_volume,i)
