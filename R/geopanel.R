@@ -445,9 +445,7 @@ rdav_year <- function(app_volume,i,m){
   rel <- rel_year(app_volume,i,m) #获得技术关联性
   EconGeo::relatedness.density.int.avg(mat,rel) %>%
     data.frame(rdav=.,year=i) %>%
-    rownames_to_column(var = "region") %>%
-    rename(region = Region,tec = Industry,density = Count)
-
+    rownames_to_column(var = "region")
 }
 
 
