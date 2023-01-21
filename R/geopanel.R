@@ -513,7 +513,8 @@ ubipanel <-  function(app_volume,i,j){
 #----HHI指数----
 
 r_hhi_year <- function(app_volume,i){
-  mat <- rca_year(app_volume,i)
+  # mat <- rca_year(app_volume,i)
+  mat <- app_volume
   EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "region")#行名做city列
 }
@@ -522,7 +523,8 @@ r_hhi_year <- function(app_volume,i){
 
 
 t_hhi_year <- function(app_volume,i){
-  mat <- rca_year(app_volume,i) %>% t()
+  # mat <- rca_year(app_volume,i) %>% t()
+  mat <- appv_volume %>% t()
   EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "tec")#行名做city列
 }
@@ -547,6 +549,8 @@ r_hhipanel <-  function(app_volume,i,j){
   }
   return(ci)
 }
+
+
 
 #----基尼系数----
 
