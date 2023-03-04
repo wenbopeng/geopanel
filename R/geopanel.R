@@ -513,8 +513,7 @@ ubipanel <-  function(app_volume,i,j){
 #----HHI指数----
 
 r_hhi_year <- function(app_volume,i){
-  # mat <- rca_year(app_volume,i)
-  mat <- app_volume
+  mat <- rca_year(app_volume,i)
   EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "region")#行名做city列
 }
@@ -523,8 +522,7 @@ r_hhi_year <- function(app_volume,i){
 
 
 t_hhi_year <- function(app_volume,i){
-  # mat <- rca_year(app_volume,i) %>% t()
-  mat <- appv_volume %>% t()
+  mat <- rca_year(app_volume,i) %>% t()
   EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "tec")#行名做city列
 }
@@ -550,8 +548,6 @@ r_hhipanel <-  function(app_volume,i,j){
   return(ci)
 }
 
-
-
 #----基尼系数----
 
 t_gini_year <- function(app_volume,i){
@@ -563,7 +559,7 @@ t_gini_year <- function(app_volume,i){
 
 r_gini_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i) %>% t()
-  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(tec = Industry, gini = Gini)
+  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(region = Industry, gini = Gini)
 }
 
 
