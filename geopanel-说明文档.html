@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>geopanel · 经济地理面板数据计算工具包 说明文档</title>
+<style>
+html, body { width:100%; margin:0; box-sizing:border-box; font-size:13px; background:#f5f5f3;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Roboto,sans-serif; color:#23272e; }
+*{ box-sizing:border-box; }
+.root { max-width:1200px; margin:0 auto; padding:1.5rem 2rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.25rem; width:100%; }
+.chart{ width:100%; min-width:0; }
+svg text, svg tspan { font-size:11px !important; font-family:inherit; }
+.mermaid svg .label, .mermaid svg .nodeLabel { font-size:11px !important; }
+
+:root{
+  --ink:#1f2933; --teal:#0f766e; --teal-d:#0b5048; --amber:#c2620a; --amber-l:#f3a13c;
+  --rose:#9d174d; --indigo:#3730a3; --slate:#475569; --line:#e2e1dc; --paper:#ffffff;
+}
+a{ color:var(--teal); }
+code,.mono{ font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; }
+
+/* Banner */
+.banner{ background:linear-gradient(120deg,#0f766e 0%,#115e59 55%,#134e4a 100%); color:#fff;
+  border-radius:14px; padding:1.6rem 1.8rem; position:relative; overflow:hidden; margin-bottom:1.25rem; }
+.banner::after{ content:""; position:absolute; right:-60px; top:-60px; width:260px; height:260px;
+  background:radial-gradient(circle,rgba(243,161,60,.35),transparent 70%); }
+.banner h1{ margin:0 0 .3rem; font-size:2rem; letter-spacing:.5px; }
+.banner .sub{ font-size:.95rem; opacity:.92; max-width:680px; line-height:1.6; }
+.banner .meta{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem; }
+.pill{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+  padding:.22rem .7rem; border-radius:999px; font-size:.78rem; backdrop-filter:blur(2px); }
+.modeltag{ position:absolute; right:1rem; bottom:.8rem; font-size:.72rem; opacity:.85;
+  background:rgba(0,0,0,.18); padding:.25rem .6rem; border-radius:8px; z-index:2; }
+
+/* Cards */
+.card{ background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.2rem;
+  box-shadow:0 1px 2px rgba(0,0,0,.03); }
+.card h2{ font-size:1.05rem; margin:0 0 .2rem; color:var(--teal-d); display:flex; align-items:center; gap:.45rem; }
+.card h2 .n{ font-size:.7rem; background:var(--teal); color:#fff; border-radius:6px; padding:.1rem .4rem; font-weight:700; }
+.card .lead{ color:var(--slate); font-size:.82rem; margin:.1rem 0 .8rem; line-height:1.55; }
+.span2{ grid-column:span 2; }
+@media(max-width:680px){ .span2{ grid-column:span 1; } }
+h3.sec{ font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--amber);
+  margin:1.5rem 0 .2rem; border-bottom:2px solid var(--line); padding-bottom:.3rem; }
+h3.sec small{ color:var(--slate); text-transform:none; letter-spacing:0; font-weight:400; margin-left:.5rem; }
+
+/* family list */
+.fam{ display:flex; flex-direction:column; gap:.55rem; }
+.fam .row{ display:grid; grid-template-columns:auto 1fr; gap:.6rem; align-items:start; }
+.dot{ width:10px; height:10px; border-radius:50%; margin-top:.35rem; }
+.fname{ font-weight:600; color:var(--ink); }
+.fdesc{ color:var(--slate); font-size:.8rem; line-height:1.45; }
+.tags{ margin-top:.2rem; display:flex; flex-wrap:wrap; gap:.25rem; }
+.tag{ font-size:.68rem; font-family:"SF Mono",ui-monospace,monospace; background:#f1f5f4;
+  color:var(--teal-d); border:1px solid #dbe7e4; border-radius:5px; padding:.05rem .35rem; }
+
+/* tables */
+table{ width:100%; border-collapse:collapse; font-size:.8rem; }
+th,td{ text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th{ background:#f0efeb; color:var(--ink); font-weight:700; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; }
+tr:last-child td{ border-bottom:none; }
+.old{ color:#9b2c2c; font-family:"SF Mono",ui-monospace,monospace; }
+.new{ color:var(--teal-d); font-family:"SF Mono",ui-monospace,monospace; }
+.arrow{ color:var(--amber); font-weight:700; }
+.fix{ color:#7c2d12; }
+
+/* code block */
+pre{ background:#0f2622; color:#d7e7e3; border-radius:10px; padding:1rem 1.1rem; overflow-x:auto;
+  font-size:.78rem; line-height:1.6; margin:.4rem 0 0; }
+pre .cm{ color:#7fa99f; }
+pre .fn{ color:#f3a13c; }
+pre .st{ color:#9ae6c4; }
+
+/* timeline */
+.tl{ border-left:2px solid var(--teal); padding-left:1rem; margin:.3rem 0 0; }
+.tl .ev{ position:relative; padding:0 0 .9rem; }
+.tl .ev::before{ content:""; position:absolute; left:-1.32rem; top:.2rem; width:9px; height:9px;
+  border-radius:50%; background:var(--amber); border:2px solid #fff; }
+.tl .ev b{ color:var(--ink); }
+.tl .ev p{ margin:.15rem 0 0; color:var(--slate); font-size:.8rem; }
+
+/* concept formula */
+.formula{ background:#fbfaf7; border:1px dashed #d8d6cf; border-radius:8px; padding:.5rem .7rem; margin:.5rem 0;
+  font-size:.86rem; overflow-x:auto; }
+.kv{ display:grid; grid-template-columns:auto 1fr; gap:.3rem .7rem; font-size:.8rem; color:var(--slate); }
+.kv b{ color:var(--ink); font-family:"SF Mono",ui-monospace,monospace; font-weight:600; }
+
+/* unicode bar */
+.ubar{ font-family:"SF Mono",ui-monospace,monospace; letter-spacing:-1px; }
+
+/* dependency chips */
+.deps{ display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.3rem; }
+.dep{ font-size:.76rem; padding:.25rem .6rem; border-radius:7px; border:1px solid var(--line); background:#faf9f6; }
+.dep b{ color:var(--teal-d); }
+.dep.sug{ border-style:dashed; color:var(--slate); }
+
+.foot{ text-align:center; color:var(--slate); font-size:.75rem; margin:1.5rem 0 .5rem; }
+.note{ background:#fff8ec; border:1px solid #f5e2bb; border-radius:8px; padding:.55rem .7rem;
+  font-size:.78rem; color:#7c4a03; line-height:1.5; }
+.badge{ display:inline-block; font-size:.68rem; padding:.08rem .4rem; border-radius:5px; font-weight:700; }
+.b-fix{ background:#fde2e2; color:#9b2c2c; }
+.b-new{ background:#d9f2ec; color:#0b5048; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.15.0/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}}</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="root">
+
+  <!-- ===== BANNER ===== -->
+  <div class="banner">
+    <div class="modeltag">本文档由大模型 Claude Opus 4.8 生成</div>
+    <h1>geopanel</h1>
+    <div class="sub">面向<strong>经济地理学</strong>的 R 语言工具包：把"区域 — 技术 — 年份 — 数量"形式的专利申请数据，
+    整理成区域×技术矩阵，并逐年或成面板地计算显示比较优势、经济复杂度、技术关联度与关联密度、多样化、集中度和产业进入清单。</div>
+    <div class="meta">
+      <span class="pill">版本 0.2.0</span>
+      <span class="pill">44 个导出函数</span>
+      <span class="pill">底层依赖 EconGeo · economiccomplexity</span>
+      <span class="pill">作者 Wenbo Peng</span>
+      <span class="pill">License MIT</span>
+    </div>
+  </div>
+
+  <!-- ===== 核心流程 ===== -->
+  <h3 class="sec">核心工作流 <small>从原始数据到面板结果的标准链路</small></h3>
+  <div class="grid">
+    <div class="card span2">
+      <h2><span class="n">1</span> 数据如何流动</h2>
+      <div class="lead">先用 <code>regiontec()</code> / <code>regiontec_cut()</code> 清洗出标准数据框 <code>app_volume</code>；
+      再用各 <code>*_year()</code> 函数算单年（或若干年合并）指标；最后用 <code>make_panel()</code> 把逐年结果堆叠成面板。</div>
+      <div class="chart mermaid">
+flowchart LR
+  A["原始数据<br/>region · tec · year · num"]:::raw --> B{清洗与构造}
+  B -->|"按 IPC 位数截取"| C["regiontec()"]:::fn
+  B -->|"按时间分组合并"| D["regiontec_cut()"]:::fn
+  C --> E["app_volume<br/>+ regionsum / tecsum / ntec"]:::data
+  D --> E
+  E --> F["rca_year()<br/>区域×技术 RCA 矩阵"]:::fn
+  F --> G["复杂度 · 关联 · 多样化<br/>各 *_year() 指标函数"]:::fn
+  G --> H["make_panel()<br/>逐年堆叠"]:::fn
+  H --> I["面板数据<br/>（长表，含 year 列）"]:::out
+  classDef raw fill:#fde7d2,stroke:#c2620a,color:#7c4a03;
+  classDef fn fill:#d9f2ec,stroke:#0f766e,color:#0b5048;
+  classDef data fill:#e9e8ff,stroke:#3730a3,color:#27227a;
+  classDef out fill:#fde0ec,stroke:#9d174d,color:#7a0f3a;
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span> 函数命名约定</h2>
+      <div class="lead">看名字就能猜出用途，三类后缀贯穿全包：</div>
+      <div class="kv">
+        <b>*_year(av, years)</b><span>单年指标；<code>years</code> 传向量即"多年合并"</span>
+        <b>*panel(av, i, j)</b><span>第 i 到 j 年逐年计算并堆叠成面板</span>
+        <b>r_ / t_ 前缀</b><span>r=区域(region) 维度，t=技术(tec) 维度</span>
+        <b>make_panel()</b><span>通用面板生成器，所有 *panel 的内核</span>
+      </div>
+      <div class="note" style="margin-top:.7rem">关键设计：<code>years</code> 传单个值是单年，传 <code>c(2010,2015)</code> 则把这两年数据合并后再计算——
+      旧版的 <code>*_year2()</code> 不再需要。</div>
+    </div>
+  </div>
+
+  <!-- ===== 函数家族 ===== -->
+  <h3 class="sec">函数家族总览 <small>按主题分组的 44 个导出函数</small></h3>
+  <div class="grid">
+
+    <div class="card">
+      <h2><span class="n">A</span> 数据清洗</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#c2620a"></span><div>
+          <span class="fname">regiontec</span><div class="fdesc">截取技术分类号前 i 位（如 IPC 小类），清洗并追加汇总列</div></div></div>
+        <div class="row"><span class="dot" style="background:#c2620a"></span><div>
+          <span class="fname">regiontec_cut</span><div class="fdesc">把年份等分成 i 个时间段并合并申请量</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">B</span> RCA 矩阵</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#0f766e"></span><div>
+          <span class="fname">rca_year</span><div class="fdesc">区域×技术显示比较优势矩阵，<code>binary</code> 控制是否二值化</div>
+          <div class="tags"><span class="tag">替代 rca_year2</span><span class="tag">替代 n_rca_year</span></div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">C</span> 经济复杂度</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#3730a3"></span><div>
+          <span class="fname">kci_year · tci_year</span><div class="fdesc">反射法：区域(KCI)/技术(TCI) 复杂度 + 平均反射复杂度</div></div></div>
+        <div class="row"><span class="dot" style="background:#3730a3"></span><div>
+          <span class="fname">fcc_year · fcp_year</span><div class="fdesc">Fitness 法：区域/技术复杂度（取对数）<span class="badge b-fix">已修复</span></div></div></div>
+        <div class="row"><span class="dot" style="background:#3730a3"></span><div>
+          <span class="fname">entropy_year</span><div class="fdesc">区域香农熵指数</div></div></div>
+        <div class="row"><span class="dot" style="background:#3730a3"></span><div>
+          <span class="fname">cpanel · ppanel</span><div class="fdesc">区域/技术复杂性面板（Fitness 与 KCI/TCI 合并）</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">D</span> 关联度与关联密度</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#0d9488"></span><div>
+          <span class="fname">rel_year · rel2_year</span><div class="fdesc">基于 RCA 共现的技术/区域关联度矩阵 <span class="badge b-fix">rel2 已修复</span></div></div></div>
+        <div class="row"><span class="dot" style="background:#0d9488"></span><div>
+          <span class="fname">rel_r_year · rel_t_year</span><div class="fdesc">基于数量共现的区域/技术接近性（长表）</div></div></div>
+        <div class="row"><span class="dot" style="background:#0d9488"></span><div>
+          <span class="fname">rd_year · rd_n_year</span><div class="fdesc">区域技术关联密度（RCA共现 / 数量共现）<span class="badge b-fix">rd_n 已修复</span></div></div></div>
+        <div class="row"><span class="dot" style="background:#0d9488"></span><div>
+          <span class="fname">rdav_year · rdexav_year</span><div class="fdesc">区域平均（无关）关联技术密度</div></div></div>
+        <div class="row"><span class="dot" style="background:#94a3b8"></span><div>
+          <span class="fdesc" style="font-style:italic">+ 对应的 rel_r_panel / rel_t_panel / rdpanel / rd_n_panel / rdavpanel / rdexavpanel</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">E</span> 多样化与集中度</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#9d174d"></span><div>
+          <span class="fname">div_year · ubi_year</span><div class="fdesc">区域多样化指数 / 技术普遍性指数</div></div></div>
+        <div class="row"><span class="dot" style="background:#9d174d"></span><div>
+          <span class="fname">r_hhi_year · t_hhi_year</span><div class="fdesc">区域/技术赫芬达尔 HHI 集中度</div></div></div>
+        <div class="row"><span class="dot" style="background:#9d174d"></span><div>
+          <span class="fname">r_gini_year · t_gini_year</span><div class="fdesc">区域/技术基尼系数</div></div></div>
+        <div class="row"><span class="dot" style="background:#94a3b8"></span><div>
+          <span class="fdesc" style="font-style:italic">+ divpanel / ubipanel / r_hhipanel / t_hhipanel / r_ginipanel / t_ginipanel</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">F</span> 进入清单 · 工具 · 可视化</h2>
+      <div class="fam">
+        <div class="row"><span class="dot" style="background:#b45309"></span><div>
+          <span class="fname">entry_list_t · entry_list2</span><div class="fdesc">相邻时期"新进入"的区域—技术组合（含自定义阈值 cut）</div></div></div>
+        <div class="row"><span class="dot" style="background:#475569"></span><div>
+          <span class="fname">make_panel · rescale</span><div class="fdesc">通用面板生成器 / 数据线性归一化</div></div></div>
+        <div class="row"><span class="dot" style="background:#475569"></span><div>
+          <span class="fname">plot_rca · plot_rca_mini · plot_rca_mini2</span><div class="fdesc">RCA 矩阵 corrplot / ggplot2 点阵图</div></div></div>
+        <div class="row"><span class="dot" style="background:#475569"></span><div>
+          <span class="fname">net_to_sankey</span><div class="fdesc">网络边数据转 plotly 桑基图</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 指标分布 + 概念 ===== -->
+  <h3 class="sec">指标体系 <small>函数数量分布与核心公式</small></h3>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">∑</span> 各家族函数占比</h2>
+      <div class="lead">关联度/密度与集中度类函数最多，反映该包以网络与分布度量为主。</div>
+      <div class="chart" id="treemap" style="height:280px"></div>
+    </div>
+
+    <div class="card span2">
+      <h2><span class="n">f(x)</span> 关键指标公式</h2>
+      <div class="lead">所有指标都建立在区域×技术矩阵之上。设 \(X_{rt}\) 为区域 \(r\) 在技术 \(t\) 上的申请量。</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr; gap:.8rem">
+        <div>
+          <b style="font-size:.82rem">显示比较优势 RCA（Balassa）</b>
+          <div class="formula">\[ RCA_{rt}=\frac{X_{rt}\big/\sum_t X_{rt}}{\sum_r X_{rt}\big/\sum_{r,t} X_{rt}} \]</div>
+          <div class="fdesc">二值化：\(M_{rt}=1\) 当 \(RCA_{rt}\ge 1\)，否则 \(0\)。</div>
+        </div>
+        <div>
+          <b style="font-size:.82rem">多样化 / 普遍性</b>
+          <div class="formula">\[ \text{div}_r=\sum_t M_{rt},\qquad \text{ubi}_t=\sum_r M_{rt} \]</div>
+          <div class="fdesc">区域掌握的技术种类数 / 技术被多少区域掌握。</div>
+        </div>
+        <div>
+          <b style="font-size:.82rem">香农熵</b>
+          <div class="formula">\[ H_r=-\sum_t p_{rt}\ln p_{rt},\quad p_{rt}=\frac{X_{rt}}{\sum_t X_{rt}} \]</div>
+        </div>
+        <div>
+          <b style="font-size:.82rem">关联密度</b>
+          <div class="formula">\[ \omega_{rt}=\frac{\sum_{t'} M_{rt'}\,\phi_{tt'}}{\sum_{t'}\phi_{tt'}} \]</div>
+          <div class="fdesc">\(\phi_{tt'}\) 为技术间关联度（共现）。</div>
+        </div>
+        <div>
+          <b style="font-size:.82rem">赫芬达尔 HHI</b>
+          <div class="formula">\[ HHI_r=\sum_t s_{rt}^2,\quad s_{rt}=\frac{X_{rt}}{\sum_t X_{rt}} \]</div>
+        </div>
+        <div>
+          <b style="font-size:.82rem">复杂度（反射法 / Fitness）</b>
+          <div class="formula">\[ KCI,\ TCI:\ \text{迭代反射};\quad F_r,\ Q_t:\ \text{Fitness 非线性迭代} \]</div>
+          <div class="fdesc">分别由 EconGeo 与 economiccomplexity 提供。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 清洗规则 + 依赖 ===== -->
+  <div class="grid">
+    <div class="card">
+      <h2><span class="n">⌗</span> 数据清洗规则</h2>
+      <div class="lead"><code>regiontec()</code> 内部 <code>.clean_raw()</code> 自动剔除的记录：</div>
+      <div class="fdesc" style="line-height:1.9">
+        <span class="ubar">█</span> 空值向下填充（前 4 列）<br>
+        <span class="ubar">█</span> 数量为 0 或年份为 0 的行<br>
+        <span class="ubar">█</span> 技术为 <code>"none"</code> 的行<br>
+        <span class="ubar">█</span> 年份位数不足 4 位的行<br>
+        <span class="ubar">█</span> 区域为「中国人民解放军」「其它」<br>
+        <span class="ubar">█</span> 区域为「海南省」「西藏自治区」
+      </div>
+      <div class="note" style="margin-top:.7rem">清洗后追加三列：<code>regionsum</code>（区域年申请量）、<code>tecsum</code>（技术年申请量）、<code>ntec</code>（区域当年技术种类数）。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">⚙</span> 依赖关系</h2>
+      <div class="lead">Imports（运行必需）：</div>
+      <div class="deps">
+        <span class="dep"><b>EconGeo</b> 核心计算</span>
+        <span class="dep"><b>economiccomplexity</b> Fitness</span>
+        <span class="dep"><b>dplyr</b></span>
+        <span class="dep"><b>tidyr</b></span>
+        <span class="dep"><b>tibble</b></span>
+        <span class="dep"><b>reshape2</b></span>
+        <span class="dep"><b>ggplot2</b></span>
+        <span class="dep"><b>plotly</b></span>
+      </div>
+      <div class="lead" style="margin-top:.7rem">Suggests（按需）：</div>
+      <div class="deps"><span class="dep sug">corrplot — 仅 plot_rca() 需要</span></div>
+      <div class="note" style="margin-top:.7rem">⚠️ <code>EconGeo::rca</code> 与 <code>economiccomplexity::rca</code> 同名，包内已显式加命名空间，避免遮蔽。需 R ≥ 4.1。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">↻</span> 版本与重构</h2>
+      <div class="tl">
+        <div class="ev"><b>0.2.0 · 2026-06</b><p>合并冗余函数、修复 4 处 Bug、补全中文 roxygen 文档与依赖声明，按主题拆分源文件。</p></div>
+        <div class="ev"><b>0.1.0 · 初版</b><p>单文件 880 行，含大量重复；DESCRIPTION/NAMESPACE 为模板占位。</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 迁移表 ===== -->
+  <h3 class="sec">旧 → 新 API 迁移 <small>升级到 0.2.0 后旧脚本需相应修改</small></h3>
+  <div class="grid">
+    <div class="card span2">
+      <h2><span class="n">⇄</span> 调用方式对照</h2>
+      <table>
+        <tr><th>旧写法（0.1.0）</th><th></th><th>新写法（0.2.0）</th><th>说明</th></tr>
+        <tr><td class="old">rca_year2(av, 2010, 2015)</td><td class="arrow">→</td><td class="new">rca_year(av, c(2010, 2015))</td><td>多年合并改传向量</td></tr>
+        <tr><td class="old">n_rca_year(av, 2010)</td><td class="arrow">→</td><td class="new">rca_year(av, 2010, binary = FALSE)</td><td>非二值化用参数控制</td></tr>
+        <tr><td class="old">kci_year2(av, i, j)</td><td class="arrow">→</td><td class="new">kci_year(av, c(i, j))</td><td>tci/fcc/fcp/entropy 同理</td></tr>
+        <tr><td class="old">plot_rca2(av, i, j)</td><td class="arrow">→</td><td class="new">plot_rca(av, c(i,j), method="square")</td><td>样式由参数控制</td></tr>
+      </table>
+      <div class="note" style="margin-top:.7rem">✅ 所有 <code>*panel</code>、<code>div_year</code>、<code>r_gini_year</code>、<code>entry_list2</code> 等函数<strong>名称保持不变</strong>，无需改动。</div>
+    </div>
+
+    <div class="card span2">
+      <h2><span class="n">⚑</span> 已修复的真实 Bug</h2>
+      <table>
+        <tr><th>函数</th><th>原问题</th><th>修复</th></tr>
+        <tr><td class="mono">rel2_year</td><td class="fix">漏写 <code>m</code> 参数，调用必报错</td><td>补上 <code>m</code> 参数</td></tr>
+        <tr><td class="mono">fcp_year2</td><td class="fix">误用未定义的 <code>app_volume_year</code></td><td>合并进 <code>fcp_year</code> 后修正</td></tr>
+        <tr><td class="mono">fcc_year / fcp_year</td><td class="fix"><code>as("dgCMatrix")</code> 在新版 economiccomplexity 下报错</td><td>去掉转换，直接传矩阵</td></tr>
+        <tr><td class="mono">rd_n_year</td><td class="fix">把长表误传给需矩阵的 <code>relatedness_density</code></td><td>改用关联度矩阵</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 快速上手 ===== -->
+  <h3 class="sec">快速上手 <small>一段代码跑通完整链路</small></h3>
+  <div class="grid">
+    <div class="card span2">
+      <h2><span class="n">▶</span> 最小可运行示例</h2>
+<pre><span class="cm"># 1. 清洗原始数据，得到标准数据框 av（含 region/tec/year/num + 汇总列）</span>
+av <- <span class="fn">regiontec</span>(raw_data, i = 4)        <span class="cm"># 取 IPC 前 4 位（小类）</span>
+
+<span class="cm"># 2. 单年指标</span>
+m   <- <span class="fn">rca_year</span>(av, 2010)               <span class="cm"># 二值化 RCA 矩阵</span>
+kci <- <span class="fn">kci_year</span>(av, 2010)               <span class="cm"># 区域复杂度</span>
+mix <- <span class="fn">kci_year</span>(av, <span class="st">c(2010, 2011)</span>)       <span class="cm"># 两年合并计算</span>
+
+<span class="cm"># 3. 面板（2010–2020 逐年堆叠）</span>
+cp  <- <span class="fn">cpanel</span>(av, 2010, 2020)          <span class="cm"># 区域复杂性面板</span>
+div <- <span class="fn">divpanel</span>(av, 2010, 2020)        <span class="cm"># 多样化面板</span>
+rd  <- <span class="fn">rdpanel</span>(av, 2010, 2020, m = <span class="st">"cosine"</span>) <span class="cm"># 关联密度面板</span>
+
+<span class="cm"># 4. 通用面板生成器（等价于上面的 *panel）</span>
+g   <- <span class="fn">make_panel</span>(av, 2010, 2020, <span class="fn">div_year</span>)
+
+<span class="cm"># 5. 产业进入清单（相邻年份"新进入"的区域—技术）</span>
+el  <- <span class="fn">entry_list2</span>(<span class="fn">rca_year</span>(av,2010), <span class="fn">rca_year</span>(av,2011),
+                   <span class="fn">rca_year</span>(av,2012), cut = 0.1)
+
+<span class="cm"># 6. 可视化</span>
+<span class="fn">plot_rca</span>(av, 2010)                       <span class="cm"># 需安装 corrplot</span></pre>
+    </div>
+  </div>
+
+  <div class="foot">
+    geopanel 0.2.0 · 经济地理面板数据计算工具 · 文档由 Claude Opus 4.8 生成 ·
+    底层计算依赖 <strong>EconGeo</strong> 与 <strong>economiccomplexity</strong>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  // Mermaid
+  if (window.mermaid){
+    mermaid.initialize({ startOnLoad:false, theme:'base', themeVariables:{
+      fontSize:'11px', fontFamily:'inherit',
+      lineColor:'#94a3b8', primaryColor:'#d9f2ec', primaryTextColor:'#0b5048'
+    }});
+    mermaid.run();
+  }
+  // ECharts treemap
+  var el = document.getElementById('treemap');
+  if (el && window.echarts){
+    var ch = echarts.init(el);
+    ch.setOption({
+      textStyle:{ fontSize:11 },
+      tooltip:{ textStyle:{fontSize:11}, formatter:'{b}：{c} 个函数' },
+      series:[{
+        type:'treemap', roam:false, nodeClick:false,
+        breadcrumb:{show:false},
+        label:{ fontSize:11, color:'#fff', formatter:'{b}\n{c}' },
+        itemStyle:{ borderColor:'#f5f5f3', borderWidth:2, gapWidth:2 },
+        levels:[{ itemStyle:{ borderWidth:2 } }],
+        data:[
+          { name:'关联度·密度', value:14, itemStyle:{color:'#0d9488'} },
+          { name:'多样化·集中度', value:12, itemStyle:{color:'#9d174d'} },
+          { name:'经济复杂度', value:7, itemStyle:{color:'#3730a3'} },
+          { name:'工具·可视化', value:6, itemStyle:{color:'#475569'} },
+          { name:'数据清洗', value:2, itemStyle:{color:'#c2620a'} },
+          { name:'进入清单', value:2, itemStyle:{color:'#b45309'} },
+          { name:'RCA 矩阵', value:1, itemStyle:{color:'#0f766e'} }
+        ]
+      }]
+    });
+    window.addEventListener('resize', function(){ ch.resize(); });
+  }
+});
+</script>
+</body>
+</html>
