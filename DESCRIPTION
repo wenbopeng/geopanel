@@ -1,11 +1,31 @@
 Package: geopanel
 Type: Package
-Title: Calculation of Panel Data for Economic Geography
-Version: 0.1.0
-Author: Wenbo Peng
-Maintainer: The package maintainer <yourself@somewhere.net>
-Description: More about what it does (maybe more than one line)
-    Use four spaces when indenting paragraphs within the Description.
-License: What license is it under?
+Title: Panel Data Tools for Economic Geography
+Version: 0.2.0
+Authors@R:
+    person("Wenbo", "Peng", email = "pengwb8@gmail.com", role = c("aut", "cre"))
+Description: A toolkit for building region-by-technology panel datasets and
+    computing economic-geography indicators from patent-style application data.
+    It wraps the 'EconGeo' and 'economiccomplexity' packages to provide
+    year-wise and panel calculations of revealed comparative advantage (RCA),
+    economic complexity (KCI/TCI/Fitness), technological relatedness and
+    relatedness density, diversity, ubiquity, concentration (HHI, Gini) and
+    industry entry lists, together with helper plots.
+License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
+Depends:
+    R (>= 4.1.0)
+Imports:
+    dplyr,
+    tidyr,
+    tibble,
+    reshape2,
+    EconGeo,
+    economiccomplexity,
+    ggplot2,
+    plotly
+Suggests:
+    corrplot
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
