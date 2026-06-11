@@ -96,18 +96,18 @@ regiontec_cut <- function(mydata,i){
 
 #----反射法计算分年区域复杂度-通过列表筛选计算----
 
-# 先根据输入年份提取list之后，再计算相应年度的MORc
+# 先根据输入年份提取list之后，再计算相应年度的morc
 
 kci_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year == i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
-  kci <- KCI(mat, RCA = T)
-  morc <- MORc(mat, RCA = T, steps = 20)
+  kci <- kci(mat, rca = T)
+  morc <- morc(mat, rca = T, steps = 20)
   data.frame(kci = kci, morc = morc,year = i) %>%
     rownames_to_column(var = "region")
   # regioncomplexity$year <- i
@@ -117,12 +117,12 @@ kci_year2 <- function(app_volume,i,j){
   app_volume_year <- filter(app_volume,year %in% c(i,j) )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
-  kci <- KCI(mat, RCA = T)
-  morc <- MORc(mat, RCA = T, steps = 20)
+  kci <- kci(mat, rca = T)
+  morc <- morc(mat, rca = T, steps = 20)
   data.frame(kci = kci, morc = morc,year = paste(i,j,sep = "-")) %>%
     rownames_to_column(var = "region")
   # regioncomplexity$year <- i
@@ -135,7 +135,7 @@ entropy_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year == i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num)) %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
@@ -151,7 +151,7 @@ entropy2_year <- function(app_volume,i,j){
   app_volume_year <- filter(app_volume,year %in% c(i,j) )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
@@ -169,12 +169,12 @@ tci_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year == i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
-  tci <- TCI(mat, RCA = T)
-  mort <- MORt(mat, RCA = T, steps = 19)
+  tci <- tci(mat, rca = T)
+  mort <- mort(mat, rca = T, steps = 19)
   data.frame(tci = tci, mort = mort,year = i) %>%
     rownames_to_column(var = "tec")
   # regioncomplexity$year <- i
@@ -184,12 +184,12 @@ tci_year2 <- function(app_volume,i,j){
   app_volume_year <- filter(app_volume,year %in% c(i,j) )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <- get.matrix(region_tec_sum)
+  mat <- get_matrix(region_tec_sum)
 
   ## 区域技术复杂性
   region <- rownames(mat)
-  tci <- TCI(mat, RCA = T)
-  mort <- MORt(mat, RCA = T, steps = 19)
+  tci <- tci(mat, rca = T)
+  mort <- mort(mat, rca = T, steps = 19)
   data.frame(tci = tci, mort = mort,year = paste(i,j,sep = "-")) %>%
     rownames_to_column(var = "tec")
   # regioncomplexity$year <- i
@@ -254,8 +254,8 @@ rca_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year == i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     dplyr::summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <-  get.matrix(region_tec_sum)
-  RCA(mat,binary = T)
+  mat <-  get_matrix(region_tec_sum)
+  EconGeo::rca(mat,binary = T)
 }
 
 
@@ -264,8 +264,8 @@ rca_year2 <- function(app_volume,i,j){
   app_volume_year <- filter(app_volume,year %in% c(i,j) )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     dplyr::summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <-  get.matrix(region_tec_sum)
-  RCA(mat,binary = T)
+  mat <-  get_matrix(region_tec_sum)
+  EconGeo::rca(mat,binary = T)
 }
 
 
@@ -276,8 +276,8 @@ n_rca_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year == i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     dplyr::summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <-  get.matrix(region_tec_sum)
-  RCA(mat,binary = F)
+  mat <-  get_matrix(region_tec_sum)
+  EconGeo::rca(mat,binary = F)
 }
 
 
@@ -322,7 +322,7 @@ ppanel <- function(app_volume,i,j){
 rel_year <- function(app_volume,i,m){
   rca_year(app_volume,i) %>%
     t() %>%
-    EconGeo::co.occurrence() %>%
+    EconGeo::co_occurrence() %>%
     EconGeo::relatedness(method = m)
 }
 
@@ -330,7 +330,7 @@ rel_year <- function(app_volume,i,m){
 
 rel2_year <- function(app_volume,i){
   rca_year(app_volume,i) %>%
-    EconGeo::co.occurrence() %>%
+    EconGeo::co_occurrence() %>%
     EconGeo::relatedness(method = m)
 }
 
@@ -342,8 +342,8 @@ rel_r_year <- function(app_volume,i,m) {
     filter(year==i) |>
     select(region,tec,num) |>
     as.data.frame() |>
-    EconGeo::get.matrix() |>
-    EconGeo::co.occurrence() |>
+    EconGeo::get_matrix() |>
+    EconGeo::co_occurrence() |>
     EconGeo::relatedness(method = m) |>
     melt() |>
     mutate(year=i)
@@ -370,9 +370,9 @@ rel_t_year <- function(app_volume,i,m) {
     filter(year==i) |>
     select(region,tec,num) |>
     as.data.frame() |>
-    EconGeo::get.matrix() |>
+    EconGeo::get_matrix() |>
     t() |>
-    EconGeo::co.occurrence() |>
+    EconGeo::co_occurrence() |>
     EconGeo::relatedness(method = m) |>
     melt() |>
     mutate(year=i)
@@ -392,14 +392,14 @@ rel_t_panel <- function(app_volume,i,j,m){
 
 
 
-#----区域技术密度-基于区域技术RCA共现法获得的技术关联度计算----
+#----区域技术密度-基于区域技术rca共现法获得的技术关联度计算----
 
 
 rd_year <- function(app_volume,i,m){
   mat <- rca_year(app_volume,i) #获得二模网络
   rel <- rel_year(app_volume,i,m) #获得技术关联性
-  EconGeo::relatedness.density(mat,rel) %>%
-    get.list() %>%
+  EconGeo::relatedness_density(mat,rel) %>%
+    get_list() %>%
     data.frame(.,year=i) %>%
     dplyr::rename(region = Region,tec = Industry,density = Count)
 }
@@ -420,8 +420,8 @@ rdpanel <-  function(app_volume,i,j,m){
 rd_n_year <- function(app_volume,i,m){
   mat <- rca_year(app_volume,i) #获得二模网络
   rel <- rel_t_year(app_volume,i,m) #获得技术关联性
-  EconGeo::relatedness.density(mat,rel) %>%
-    get.list() %>%
+  EconGeo::relatedness_density(mat,rel) %>%
+    get_list() %>%
     data.frame(.,year=i) %>%
     rename(region = Region,tec = Industry,density = Count)
 }
@@ -443,7 +443,7 @@ rd_n_panel <-  function(app_volume,i,j,m){
 rdav_year <- function(app_volume,i,m){
   mat <- rca_year(app_volume,i) #获得二模网络
   rel <- rel_year(app_volume,i,m) #获得技术关联性
-  EconGeo::relatedness.density.int.avg(mat,rel) %>%
+  EconGeo::relatedness_density_int_avg(mat,rel) %>%
     data.frame(rdav=.,year=i) %>%
     rownames_to_column(var = "region")
 }
@@ -460,14 +460,36 @@ rdavpanel <-  function(app_volume,i,j,m){
 }
 
 
+#----区域平均无关技术密度----
+
+rdexav_year <- function(app_volume,i,m){
+  mat <- rca_year(app_volume,i) #获得二模网络
+  rel <- rel_year(app_volume,i,m) #获得技术关联性
+  EconGeo::relatedness_density_ext_avg(mat,rel) %>%
+    data.frame(rdav=.,year=i) %>%
+    rownames_to_column(var = "region")
+}
+
+
+rdexavpanel <-  function(app_volume,i,j,m){
+  ci <- c()
+  x <- c(i:j)
+  for (i in x) {
+    relden <- rdexav_year(app_volume,i,m)
+    ci <- rbind(ci,relden)
+  }
+  return(ci)
+}
+
+
 #----区域多样化指数-单年----
 
 div_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year==i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     dplyr::summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <-  get.matrix(region_tec_sum)
-  EconGeo::diversity(mat,RCA = T) %>% data.frame(diversity=.,year=i) %>% rownames_to_column(var = "region")
+  mat <-  get_matrix(region_tec_sum)
+  EconGeo::diversity(mat,rca = T) %>% data.frame(diversity=.,year=i) %>% rownames_to_column(var = "region")
 }
 
 #----区域多样化指数-面板----
@@ -489,8 +511,8 @@ ubi_year <- function(app_volume,i){
   app_volume_year <- filter(app_volume,year==i )
   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
     dplyr::summarise(sum = sum(num),.groups = "drop") %>% as.data.frame()
-  mat <-  get.matrix(region_tec_sum)
-  EconGeo::ubiquity(mat,RCA = T) %>% data.frame(ubiquity=.,year=i) %>% rownames_to_column(var = "tec")
+  mat <-  get_matrix(region_tec_sum)
+  EconGeo::ubiquity(mat,rca = T) %>% data.frame(ubiquity=.,year=i) %>% rownames_to_column(var = "tec")
 }
 
 #----技术普遍性指数-面板----
@@ -514,7 +536,7 @@ ubipanel <-  function(app_volume,i,j){
 
 r_hhi_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i)
-  EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
+  EconGeo::herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "region")#行名做city列
 }
 
@@ -523,7 +545,7 @@ r_hhi_year <- function(app_volume,i){
 
 t_hhi_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i) %>% t()
-  EconGeo::Herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
+  EconGeo::herfindahl(mat) %>% data.frame(hhi=.,year=i) %>%
     rownames_to_column(var = "tec")#行名做city列
 }
 
@@ -552,14 +574,14 @@ r_hhipanel <-  function(app_volume,i,j){
 
 t_gini_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i)
-  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(tec = Industry, gini = Gini)
+  EconGeo::gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(tec = Industry, gini = Gini)
 }
 
 
 
 r_gini_year <- function(app_volume,i){
   mat <- rca_year(app_volume,i) %>% t()
-  EconGeo::Gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(region = Industry, gini = Gini)
+  EconGeo::gini(mat) %>% data.frame(.,year=i) %>% dplyr::rename(region = Industry, gini = Gini)
 }
 
 
@@ -588,7 +610,7 @@ r_ginipanel <-  function(app_volume,i,j){
 
 
 
-#----可视化-绘制RCA矩阵上三角----
+#----可视化-绘制rca矩阵上三角----
 
 ## 构建绘图函数
 plot_rca <- function(app_volume,i){
@@ -655,7 +677,7 @@ plot_rca2 <- function(app_volume,i,j){
 
 
 plot_rca_mini <- function(df,i){
-  rca_n <- rca_year(df,i)#获得RCA矩阵
+  rca_n <- rca_year(df,i)#获得rca矩阵
   ## 对corr按照行求和降序
   # rca_n[rca_n==0] <- NA
   corr <- rca_n %>%
@@ -672,7 +694,7 @@ plot_rca_mini <- function(df,i){
   colnames(corr) <- c#根据排序因子对corr数据进行列重命名
   corr <- corr %>% as.matrix()#为了画图，要转换成矩阵格式
 
-  df <- corr %>% get.list()
+  df <- corr %>% get_list()
 
   #先对三列数据改名字
   colnames(df) <- c("Var1", "Var2", "value")
@@ -699,8 +721,8 @@ plot_rca_mini <- function(df,i){
 
 
 plot_rca_mini2 <- function(app_volume,i){
-  rca <- rca_year(app_volume,i) %>% #获得RCA矩阵
-    get.list() %>%
+  rca <- rca_year(app_volume,i) %>% #获得rca矩阵
+    get_list() %>%
     left_join(citycode,by=c("Region"="name")) %>%
     rename(Var1 = Region,Var2=Industry,value=Count)
 
@@ -752,11 +774,11 @@ plot_rca_mini2 <- function(app_volume,i){
 #   app_volume_year <- filter(app_volume,year == i )
 #   region_tec_sum <- group_by(app_volume_year,region,tec) %>%
 #     dplyr::summarise(sum(num)) %>% as.data.frame()
-#   mat <- get.matrix(region_tec_sum)
+#   mat <- get_matrix(region_tec_sum)
 #
 #
 #   a <- modular.complexity.avg(mat, sparse = FALSE, list = FALSE)
-#   b <- locational.Gini(t(mat))
+#   b <- locational.gini(t(mat))
 #   x <- data.frame(a,b) %>%  select(c(2,4))
 #   x0 <- data.frame(a,b) %>%  select(c(1,2,4))
 #
@@ -774,629 +796,84 @@ plot_rca_mini2 <- function(app_volume,i){
 
 
 
-#----RCA进入清单0.1阈值----
+#----rca进入清单0.1阈值----
 
-
-entry.list2 <- function (mat1, mat2, mat3, mat4, mat5, mat6, mat7, mat8, mat9,
-                         mat10, mat11, mat12, mat13, mat14, mat15, mat16, mat17,
-                         mat18, mat19, mat20,cut=0.1)
+entry_list_t <- function (...)
 {
-  a <- list(mat1, if (missing(mat2)) NA else mat2, if (missing(mat3)) NA else mat3,
-            if (missing(mat4)) NA else mat4, if (missing(mat5)) NA else mat5,
-            if (missing(mat6)) NA else mat6, if (missing(mat7)) NA else mat7,
-            if (missing(mat8)) NA else mat8, if (missing(mat9)) NA else mat9,
-            if (missing(mat10)) NA else mat10, if (missing(mat11)) NA else mat11,
-            if (missing(mat12)) NA else mat12, if (missing(mat13)) NA else mat13,
-            if (missing(mat14)) NA else mat14, if (missing(mat15)) NA else mat15,
-            if (missing(mat16)) NA else mat16, if (missing(mat17)) NA else mat17,
-            if (missing(mat18)) NA else mat18, if (missing(mat19)) NA else mat19,
-            if (missing(mat20)) NA else mat20)
-  cols <- sort(unique(unlist(lapply(a, colnames))))
-  rows <- sort(unique(unlist(lapply(a, rownames))))
+  mats <- list(...)
+  num_mats <- length(mats)
+  cols <- sort(unique(unlist(lapply(mats, colnames))))
+  rows <- sort(unique(unlist(lapply(mats, rownames))))
   unimat <- array(0, dim = c(length(rows), length(cols)),
                   dimnames = list(rows, cols))
-  unimat
-  {
-    n = 2
-    nam <- paste("bim", 1, sep = "")
-    object = get(paste0("mat", n - 1))
-    unimat1 <- unimat
-    col <- colnames(unimat1)[colnames(unimat1) %in% colnames(object)]
-    row <- rownames(unimat1)[rownames(unimat1) %in% rownames(object)]
-    unimat1[row, col] <- object[row, col]
-    object <- unimat1
-    assign(nam, object)
-    nam2 <- paste("bim", 2, sep = "")
-    object = get(paste0("mat", n))
-    unimat2 <- unimat
-    col <- colnames(unimat2)[colnames(unimat2) %in% colnames(object)]
-    row <- rownames(unimat2)[rownames(unimat2) %in% rownames(object)]
-    unimat2[row, col] <- object[row, col]
-    object <- unimat2
-    assign(nam2, object)
-    bim1[bim1 > cut] <- NA
-    entry = bim2 - bim1
-    entry = get.list(entry)
+  create_entry <- function(bim1, bim2, period) {
+    bim1[bim1 == 1] <- NA
+    entry <- bim2 - bim1
+    entry <- get_list(entry)
     colnames(entry) <- c("region", "industry", "entry")
-    entry$period <- n
-    if (missing(mat3)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat4)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat5)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat6)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat7)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat8)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat9)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat10)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat11)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat12)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat13)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat14)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat15)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat16)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat17)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat18)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      assign(nam2, object)
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat19)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-    }
-    if (missing(mat20)) {
-      return(entry)
-    }
-    else {
-      n = n + 1
-      nam <- paste("bim", 1, sep = "")
-      object = get(paste0("mat", n - 1))
-      unimat1 <- unimat
-      col <- colnames(unimat1)[colnames(unimat1) %in%
-                                 colnames(object)]
-      row <- rownames(unimat1)[rownames(unimat1) %in%
-                                 rownames(object)]
-      unimat1[row, col] <- object[row, col]
-      object <- unimat1
-      assign(nam, object)
-      nam2 <- paste("bim", 2, sep = "")
-      object = get(paste0("mat", n))
-      unimat2 <- unimat
-      col <- colnames(unimat2)[colnames(unimat2) %in%
-                                 colnames(object)]
-      row <- rownames(unimat2)[rownames(unimat2) %in%
-                                 rownames(object)]
-      unimat2[row, col] <- object[row, col]
-      object <- unimat2
-      assign(nam2, object)
-      bim1[bim1 > cut] <- NA
-      entry2 = bim2 - bim1
-      entry2 = get.list(entry2)
-      colnames(entry2) <- c("region", "industry", "entry")
-      entry2$period <- n
-      entry <- rbind(entry, entry2)
-      return(entry)
-    }
+    entry$period <- period
+    return(entry)
   }
+  entries <- list()
+  period <- 2
+  for (i in seq(2, num_mats, by = 1)) {
+    bim1 <- mats[[i-1]] # 修改这里，用mats列表的元素代替get函数
+    bim2 <- mats[[i]] # 修改这里，用mats列表的元素代替get函数
+    unimat1 <- unimat
+    col <- colnames(unimat1)[colnames(unimat1) %in% colnames(bim1)]
+    row <- rownames(unimat1)[rownames(unimat1) %in% rownames(bim1)]
+    unimat1[row, col] <- bim1[row, col]
+    bim1 <- unimat1
+    unimat2 <- unimat
+    col <- colnames(unimat2)[colnames(unimat2) %in% colnames(bim2)]
+    row <- rownames(unimat2)[rownames(unimat2) %in% rownames(bim2)]
+    unimat2[row, col] <- bim2[row, col]
+    bim2 <- unimat2
+    entry <- create_entry(bim1, bim2, period)
+    entries[[period]] <- entry
+    period <- period + 1
+  }
+  return(do.call(rbind, entries))
 }
 
 
+
+
+entry_list2 <- function (...,cut=0.1)
+{
+  mats <- list(...)
+  num_mats <- length(mats)
+  cols <- sort(unique(unlist(lapply(mats, colnames))))
+  rows <- sort(unique(unlist(lapply(mats, rownames))))
+  unimat <- array(0, dim = c(length(rows), length(cols)),
+                  dimnames = list(rows, cols))
+  create_entry <- function(bim1, bim2, period) {
+    bim1[bim1 > cut] <- NA
+    # bim2[bim2 < 1] <- NA #增加判断标准2023-12-30T1803
+    entry <- bim2 - bim1
+    entry <- get_list(entry)
+    colnames(entry) <- c("region", "industry", "entry")
+    entry$period <- period
+    return(entry)
+  }
+  entries <- list()
+  period <- 2
+  for (i in seq(2, num_mats, by = 1)) {
+    bim1 <- mats[[i-1]] # 修改这里，用mats列表的元素代替get函数
+    bim2 <- mats[[i]] # 修改这里，用mats列表的元素代替get函数
+    unimat1 <- unimat
+    col <- colnames(unimat1)[colnames(unimat1) %in% colnames(bim1)]
+    row <- rownames(unimat1)[rownames(unimat1) %in% rownames(bim1)]
+    unimat1[row, col] <- bim1[row, col]
+    bim1 <- unimat1
+    unimat2 <- unimat
+    col <- colnames(unimat2)[colnames(unimat2) %in% colnames(bim2)]
+    row <- rownames(unimat2)[rownames(unimat2) %in% rownames(bim2)]
+    unimat2[row, col] <- bim2[row, col]
+    bim2 <- unimat2
+    entry <- create_entry(bim1, bim2, period)
+    entries[[period]] <- entry
+    period <- period + 1
+  }
+  return(do.call(rbind, entries))
+}
